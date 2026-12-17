@@ -1,6 +1,6 @@
 # Competencia · Ofertas y Precios — Autocentro
 
-Dashboard para ver, en un solo lugar, lo que la competencia está ofreciendo en **Nissan, Toyota y Chrysler / Jeep / Dodge / Ram** en Puerto Rico:
+Dashboard para ver, en un solo lugar, lo que la competencia está ofreciendo en **Nissan, Toyota, Chrysler / Jeep / Dodge / Ram y Autocentro Más** en Puerto Rico:
 
 - **Ofertas en Meta:** anuncios activos de cada dealer en Facebook e Instagram (pago mensual, precio, APR, bono y vigencia).
 - **Ofertas en websites:** el inventario nuevo que cada dealer publica en su página, con precio y enlace directo a cada unidad.
@@ -14,8 +14,8 @@ Dashboard para ver, en un solo lugar, lo que la competencia está ofreciendo en 
 | Nissan | https://axisautomotivelab.github.io/competencia-autocentro/nissan.html |
 | Toyota | https://axisautomotivelab.github.io/competencia-autocentro/toyota.html |
 | Chrysler / Jeep / Dodge / Ram | https://axisautomotivelab.github.io/competencia-autocentro/chrysler.html |
-| Autocentro mas| https://axisautomotivelab.github.io/competencia-autocentro/mas.html |
-| Las 4 marcas juntas | https://axisautomotivelab.github.io/competencia-autocentro/ |
+| Autocentro Más | https://axisautomotivelab.github.io/competencia-autocentro/mas.html |
+| Todas las marcas juntas | https://axisautomotivelab.github.io/competencia-autocentro/ |
 
 ## Dealers incluidos
 
@@ -24,6 +24,7 @@ Dashboard para ver, en un solo lugar, lo que la competencia está ofreciendo en 
 | Nissan | Autocentro Nissan, Nissan de Aguadilla, Pepe Abad Nissan, Yokomuro Nissan, Medina Auto Nissan, Henry Motors Nissan |
 | Toyota | Autocentro Toyota, Calesa Toyota, Braulio Agosto Toyota, Toyota de Bayamón, Pepe Abad Toyota, Adriel Toyota, Triangle Toyota |
 | Chrysler | Autocentro Chrysler, Flagship Jeep RAM, Triangle Chrysler, Cabrera Chrysler, Benítez Chrysler, MVP Chrysler 65, Alberic Chrysler |
+| Autocentro Más | Autocentro Mas, CAGUAX Auto Sales, PITA Auto Sales, Villa Victoria, Eurojapon, Autogermana Pre-Owned, Stuttgart Auto |
 
 Algunos dealers todavía no tienen su website conectado; en esos casos solo aparecen sus anuncios de Meta.
 
