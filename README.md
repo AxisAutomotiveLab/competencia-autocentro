@@ -15,7 +15,7 @@ Dashboard para ver, en un solo lugar, lo que la competencia está ofreciendo en 
 | Toyota | https://axisautomotivelab.github.io/competencia-autocentro/toyota.html |
 | Chrysler / Jeep / Dodge / Ram | https://axisautomotivelab.github.io/competencia-autocentro/chrysler.html |
 | Autocentro mas| https://axisautomotivelab.github.io/competencia-autocentro/mas.html |
-| Las 3 marcas juntas | https://axisautomotivelab.github.io/competencia-autocentro/ |
+| Las 4 marcas juntas | https://axisautomotivelab.github.io/competencia-autocentro/ |
 
 ## Dealers incluidos
 
