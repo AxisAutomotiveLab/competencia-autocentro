@@ -27,7 +27,7 @@ select,input{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(-
 #vInv .tw,#vCmp .tw{overflow-x:hidden}#tInv th,#tCmp th{white-space:normal;padding:7px 6px}#tInv td,#tCmp td{padding:7px 6px}#tInv td:first-child,#tCmp td:first-child{white-space:normal}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:600}
 td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap;vertical-align:middle}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.mod td{background:#F3F4F6;font-weight:700}.us td{background:#FFF8F8}.muted{color:#9CA3AF}.hide{display:none}
+.mod td{background:#F3F4F6;font-weight:700}.us td{background:#FFF8F8}.muted{color:#9CA3AF}.hide{display:none !important}
 .best{background:var(--okbg);color:var(--ok);font-weight:700;border-radius:6px;padding:2px 6px}
 .lnk{color:inherit;text-decoration:none;border-bottom:1px dashed #9CA3AF}.best .lnk,.lnk.best{border-bottom-color:var(--ok)}.lnk:hover{opacity:.8}
 .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}.up{background:#FBE9EC;color:var(--acc)}.down{background:var(--okbg);color:var(--ok)}.eq{background:#F3F4F6;color:var(--mut)}.mid{background:#FDE7C7;color:#9A4A00}
@@ -56,6 +56,23 @@ tr.r-g td:first-child{box-shadow:inset 4px 0 #1E7F4F}tr.r-o td:first-child{box-s
 .pager button:disabled{opacity:.4;cursor:default}.pager b{color:var(--ink);margin:0 6px}
 td.que{white-space:normal;min-width:220px;max-width:380px}
 .empty{padding:40px 20px;text-align:center;color:var(--mut)}
+@keyframes fadeSoft{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+.smooth{animation:fadeSoft .22s ease-out}
+.kpi,.card{transition:opacity .18s ease,transform .18s ease}
+.m-lnk{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:1px dashed #9CA3AF;cursor:pointer;background:none;border-top:0;border-left:0;border-right:0;padding:0;font:inherit}
+.m-lnk:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+@media(max-width:960px){.grid2{grid-template-columns:1fr}}
+.bar-row{display:grid;grid-template-columns:165px 1fr 48px;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
+.bar-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.bar-lbl.us{color:#1D4ED8;font-weight:800}
+.bar-track{height:20px;background:#EEF2F6;border-radius:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;transition:width .4s cubic-bezier(.22,1,.36,1)}
+.bar-val{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.seg-row{display:grid;grid-template-columns:160px 1fr;align-items:center;gap:10px;margin-bottom:9px;font-size:12px}
+.seg-track{height:20px;display:flex;border-radius:7px;overflow:hidden;background:#EEF2F6}
+.seg-part{height:100%;transition:width .4s ease;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;overflow:hidden}
+.hm-cell{border-radius:7px;padding:3px 8px;display:inline-block;min-width:34px;text-align:center;font-weight:800;font-size:12px}
 #loading{padding:80px 20px;text-align:center;color:var(--mut)}
 @media(max-width:700px){.wrap{padding:16px}}
 </style></head><body>
@@ -68,11 +85,13 @@ td.que{white-space:normal;min-width:220px;max-width:380px}
   <button class="view" data-v="meta">📣 Ofertas en Meta <span class="n" id="nMeta"></span></button>
   <button class="view" data-v="web">🌐 Ofertas en websites <span class="n" id="nWeb"></span></button>
   <button class="view" data-v="inv">📦 Inventario</button>
+  <button class="view hide" id="tabMrc" data-v="mrc">🏷️ Inventario por marca <span class="n" id="nMrc"></span></button>
   <button class="view" data-v="cmp">⚖️ Comparativo de precios</button>
   <button class="view" data-v="cam">🔔 Cambios <span class="n" id="nCam"></span></button>
  </div>
  <div class="filters">
   <div class="f" id="bDeal"><label>Dealer</label><select id="fDeal"></select></div>
+  <div class="f hide" id="bFab"><label>Marca</label><select id="fFab"><option value="">Todas</option></select></div>
   <div class="f"><label>Modelo</label><select id="fMod"></select></div>
   <div class="f" id="bAno"><label>Año</label><select id="fAno"><option value="">Todos</option></select></div>
   <div class="f" id="bTipo"><label>Tipo de oferta</label><select id="fTipo"><option value="">Todas</option><option value="5">Pago mensual</option><option value="7">Tasa (APR)</option><option value="8">Bono</option><option value="6">Precio</option></select></div>
@@ -84,10 +103,20 @@ td.que{white-space:normal;min-width:220px;max-width:380px}
  </div>
  <div class="kpis" id="kpis"></div>
  <div id="notaWeb"></div>
- <div id="vRes"><div class="card"><h3>Mejor oferta por modelo</h3><div class="hint">Lo mejor que anuncia la competencia en Meta y publica en su website, junto a lo nuestro.</div><div class="tw"><table id="tRes"></table></div></div></div>
+ <div id="vRes">
+  <div class="grid2 hide" id="acCharts">
+   <div class="card"><h3>Inventario por dealer</h3><div class="hint">Unidades filtradas actualmente · ★ destaca a Autocentro Mas</div><div id="chDealers"></div></div>
+   <div class="card"><h3>Segmentos de precio por dealer</h3><div class="hint">Distribución del lote según rango de precio publicado</div>
+    <div class="legend"><span><i style="background:#059669"></i>&lt;$25K</span><span><i style="background:#2563EB"></i>$25K–$50K</span><span><i style="background:#7C3AED"></i>$50K–$75K</span><span><i style="background:#D97706"></i>$75K+</span></div>
+    <div id="chSegs"></div>
+   </div>
+  </div>
+  <div class="card"><h3>Mejor oferta por modelo</h3><div class="hint" id="resHint">Lo mejor que anuncia la competencia en Meta y publica en su website, junto a lo nuestro.</div><div class="tw"><table id="tRes"></table></div><div class="pager" id="pgRes"></div></div>
+ </div>
  <div id="vMeta" class="hide"><div class="ads" id="ads"></div><div class="pager" id="pgMeta"></div></div>
  <div id="vWeb" class="hide"><div class="card"><h3>Vehículos publicados en los websites</h3><div class="hint">Cada fila abre la página de ese vehículo. En verde: el precio más bajo de ese sub-modelo y año entre todos los dealers. Días publicado en rojo: 60 o más.</div><div class="tw"><table id="tWeb"></table></div><div class="pager" id="pgWeb"></div></div></div>
- <div id="vInv" class="hide"><div class="card"><h3>Unidades nuevas publicadas por modelo y año</h3><div class="hint">La fila gris es el total del modelo; debajo, cada sub-modelo desglosado por año. En negrita: quién tiene más.</div><div class="tw"><table id="tInv"></table></div><div class="pager" id="pgInv"></div></div></div>
+ <div id="vInv" class="hide"><div class="card"><h3>Unidades publicadas por modelo y año</h3><div class="hint">La fila gris es el total del modelo; debajo, cada sub-modelo desglosado por año. En negrita: quién tiene más.</div><div class="tw"><table id="tInv"></table></div><div class="pager" id="pgInv"></div></div></div>
+ <div id="vMrc" class="hide"><div class="card"><h3>Heatmap de inventario por marca y dealer</h3><div class="hint">Intensidad de color según volumen. Haz clic en cualquier marca para ver sus modelos en Inventario.</div><div class="tw"><table id="tMrc"></table></div><div class="pager" id="pgMrc"></div></div></div>
  <div id="vCmp" class="hide"><div class="card"><h3>Precio más bajo por sub-modelo y año (websites)</h3><div class="hint">La diferencia compara nuestro precio más bajo con el del competidor más barato en unidades del mismo año.</div>
   <div class="legend"><span><i style="background:#1E7F4F"></i>Bajo: somos los más baratos o iguales</span><span><i style="background:#D97706"></i>Medio: hasta $500 más caros</span><span><i style="background:#B3122E"></i>Alto: más de $500 más caros</span><span><i style="background:#E5E7EB"></i>Sin color: no hay con qué comparar</span></div>
   <div class="tw"><table id="tCmp"></table></div><div class="pager" id="pgCmp"></div></div></div>
@@ -110,9 +139,9 @@ function cargar(){
       .catch(function(e){ $('loading').textContent = 'Error al cargar: ' + e.message; });
   }
 }
-var D=null, marca='', view='res', UMBRAL=500, POR=20, PAG={meta:1,web:1,inv:1,cmp:1,cam:1};
+var D=null, marca='', view='res', UMBRAL=500, POR=20, PAG={res:1,meta:1,web:1,inv:1,mrc:1,cmp:1,cam:1};
 function pagina(v,L){var tp=Math.max(1,Math.ceil(L.length/POR));if(PAG[v]>tp)PAG[v]=tp;var p=PAG[v];
- var id={meta:'pgMeta',web:'pgWeb',inv:'pgInv',cmp:'pgCmp',cam:'pgCam'}[v];
+ var id={res:'pgRes',meta:'pgMeta',web:'pgWeb',inv:'pgInv',mrc:'pgMrc',cmp:'pgCmp',cam:'pgCam'}[v];
  $(id).innerHTML=L.length>POR?'<span>'+((p-1)*POR+1)+'–'+Math.min(p*POR,L.length)+' de '+L.length+'</span><span><button data-v="'+v+'" data-p="'+(p-1)+'"'+(p<=1?' disabled':'')+'>← Anterior</button> <b>Página '+p+' de '+tp+'</b> <button data-v="'+v+'" data-p="'+(p+1)+'"'+(p>=tp?' disabled':'')+'>Siguiente →</button></span>':(L.length?'<span>'+L.length+' en total</span>':'');
  return L.slice((p-1)*POR,p*POR)}
 function $(i){return document.getElementById(i)}
@@ -184,9 +213,9 @@ function normData(d){
   else if(/^land(y)?$/i.test(m))a[3]='Land Cruiser';
   else if(/^sr$/i.test(m)&&/toyota/i.test(a[1]))a[3]='Tacoma';
 
-  // Multi-model ads expansion (e.g. Adriel Black Friday: Kicks $236, Rogue $309, Frontier $445, Murano $498)
+  // Multi-model ads expansion (only for single-brand sheets, not Autocentro Más)
   var fullTxt=[a[4],a[9]].join(' ');
-  if(/^varios/i.test(m) || /(?:mens|\/mes|al mes|\$)/i.test(a[9])){
+  if(!/m[aá]s/i.test(a[1]) && (/^varios/i.test(m) || /(?:mens|\/mes|al mes|\$)/i.test(a[9]))){
    var found={};
    knownMods.forEach(function(mod){
     var re=new RegExp('(?:✅|🏷️|•|-|\\*|\\n|^|\\s)'+mod+'\\b[^$\\n\\r]{0,35}\\$\\s*([1-9]\\d{1,3})(?:\\s*(?:mens|\\/mes|al mes|mes))?','i');
@@ -217,6 +246,9 @@ function normData(d){
  if(extraMeta.length>0) d.meta=d.meta.concat(extraMeta);
 }
 function matchMod(aMod,m){var s=String(aMod||'').trim();if(s==m)return true;if(/^varios:/i.test(s))return s.replace(/^varios:\s*/i,'').split(/\s*,\s*/).indexOf(m)>=0;return false}
+function esMultiMarca(){return /m[aá]s/i.test(marca)}
+function fabDe(m){var s=String(m||'').trim();if(!s||/^todos|^varios|^servicio/i.test(s))return '';var multi=['Mercedes-Benz','Land Rover','Alfa Romeo','Aston Martin','Rolls-Royce'];for(var i=0;i<multi.length;i++){var lo=multi[i].toLowerCase();if(s.toLowerCase().indexOf(lo+' ')===0||s.toLowerCase()===lo)return multi[i]}return s.split(/\s+/)[0]}
+function matchFab(m,f){return !f||fabDe(m).toLowerCase()===f.toLowerCase()}
 function iniciar(d){
  if(!d||!d.dealers){$('loading').textContent='No llegaron datos del servidor. Revisa que Web.gs esté actualizado y publicada la nueva versión.';return}
  normData(d);D=d;
@@ -229,26 +261,79 @@ function iniciar(d){
  llenarFiltros();render();
 }
 function llenarFiltros(){
- var ds=dealersMarca(),prevAno=$('fAno').value;
+ var ds=dealersMarca(),prevAno=$('fAno').value,prevFab=$('fFab').value;
  $('fDeal').innerHTML='<option value="">Todos</option>'+ds.map(function(d){return '<option value="'+esc(d.dealer)+'">'+esc(d.dealer)+(d.nuestro?' (nosotros)':'')+'</option>'}).join('');
- var mods={},anos={};W().forEach(function(w){if(w[2])mods[w[2]]=1;if(w[1])anos[w[1]]=1});M().forEach(function(a){var b=String(a[3]||'').trim();if(b&&!/^todos|^varios|^servicio/i.test(b))mods[b]=1});
+ var anos={},fabs={};W().forEach(function(w){if(w[1])anos[w[1]]=1;var fb=fabDe(w[2]);if(fb)fabs[fb]=1});
+ M().forEach(function(a){var b=String(a[3]||'').trim();var fb=fabDe(b);if(fb)fabs[fb]=1});
  var ms={};M().forEach(function(a){ms[mesKey(a[10])]=1});
  $('fMes').innerHTML='<option value="">Todos</option>'+Object.keys(ms).sort().reverse().map(function(k){return '<option value="'+k+'">'+mesTxt(k)+'</option>'}).join('');
- $('fMod').innerHTML='<option value="">Todos</option>'+Object.keys(mods).sort().map(function(m){return '<option>'+esc(m)+'</option>'}).join('');
+ $('fFab').innerHTML='<option value="">Todas</option>'+Object.keys(fabs).sort().map(function(f){return '<option value="'+esc(f)+'">'+esc(f)+'</option>'}).join('');
+ $('fFab').value=(esMultiMarca()&&prevFab&&fabs[prevFab])?prevFab:'';
  $('fAno').innerHTML='<option value="">Todos</option>'+Object.keys(anos).sort().reverse().map(function(y){return '<option value="'+esc(y)+'">'+esc(y)+'</option>'}).join('');
  if(prevAno&&anos[prevAno])$('fAno').value=prevAno;
+ llenarModelos();
 }
-function fWeb(){var d=$('fDeal').value,m=$('fMod').value,yr=$('fAno').value,q=$('q').value.toLowerCase();
- return W().filter(function(w){return(!d||w[0]==d)&&(!m||w[2]==m)&&(!yr||String(w[1])==yr)&&(!q||[w[0],w[1],w[2],w[3],w[6],w[7],w[11]].join(' ').toLowerCase().indexOf(q)>=0)})}
-function fMeta(){var d=$('fDeal').value,m=$('fMod').value,t=$('fTipo').value,q=$('q').value.toLowerCase(),e=$('fEst').value,me=$('fMes').value;
- return M().filter(function(a){var es=estado(a);return(!e||(e=='act'?es!='term':es==e))&&(!me||mesKey(a[10])==me)&&(!d||a[2]==d)&&(!m||matchMod(a[3],m))&&(!t||a[+t]!=null)&&(!q||[a[2],a[3],a[4],a[9]].join(' ').toLowerCase().indexOf(q)>=0)})}
+function llenarModelos(){
+ var fab=esMultiMarca()?$('fFab').value:'',prevMod=$('fMod').value,mods={};
+ W().forEach(function(w){if(w[2]&&matchFab(w[2],fab))mods[w[2]]=1});
+ M().forEach(function(a){var b=String(a[3]||'').trim();if(b&&!/^todos|^varios|^servicio/i.test(b)&&matchFab(b,fab))mods[b]=1});
+ $('fMod').innerHTML='<option value="">Todos</option>'+Object.keys(mods).sort().map(function(m){return '<option value="'+esc(m)+'">'+esc(m)+'</option>'}).join('');
+ $('fMod').value=(prevMod&&mods[prevMod])?prevMod:'';
+}
+function fWeb(){var d=$('fDeal').value,fab=esMultiMarca()?$('fFab').value:'',m=$('fMod').value,yr=$('fAno').value,q=$('q').value.toLowerCase();
+ return W().filter(function(w){return(!d||w[0]==d)&&matchFab(w[2],fab)&&(!m||w[2]==m)&&(!yr||String(w[1])==yr)&&(!q||[w[0],w[1],w[2],w[3],w[6],w[7],w[11]].join(' ').toLowerCase().indexOf(q)>=0)})}
+function fMeta(){var d=$('fDeal').value,fab=esMultiMarca()?$('fFab').value:'',m=$('fMod').value,t=$('fTipo').value,q=$('q').value.toLowerCase(),e=$('fEst').value,me=$('fMes').value;
+ return M().filter(function(a){var es=estado(a);return(!e||(e=='act'?es!='term':es==e))&&(!me||mesKey(a[10])==me)&&(!d||a[2]==d)&&(!fab||matchFab(a[3],fab))&&(!m||matchMod(a[3],m))&&(!t||a[+t]!=null)&&(!q||[a[2],a[3],a[4],a[9]].join(' ').toLowerCase().indexOf(q)>=0)})}
+
+var prevKpis={};
+function parseKpiVal(txt){
+ var s=String(txt||'').trim();
+ var m=s.match(/^([+\-$−]*)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+ if(!m)return null;
+ var num=parseFloat(m[2].replace(/,/g,''));if(isNaN(num))return null;
+ var dec=(m[2].indexOf('.')>=0)?(m[2].split('.')[1].length):0;
+ return {pre:m[1],num:num,suf:m[3],dec:dec,hasComma:m[2].indexOf(',')>=0||num>=1000};
+}
+function fmtKpiVal(p,val){
+ var n=p.dec?val.toFixed(p.dec):String(Math.round(val));
+ if(p.hasComma){var parts=n.split('.');parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');n=parts.join('.')}
+ return p.pre+n+p.suf;
+}
+function animarSuave(){
+ var kpiEls=$('kpis').querySelectorAll('.kpi');
+ var nextKpis={};
+ kpiEls.forEach(function(card,idx){
+  var lbl=(card.querySelector('.l')||{}).textContent||String(idx);
+  var vEl=card.querySelector('.v');if(!vEl)return;
+  var raw=vEl.textContent.trim();
+  var parsed=parseKpiVal(raw);
+  if(!parsed){nextKpis[lbl]=null;return}
+  nextKpis[lbl]=parsed.num;
+  var from=(prevKpis[lbl]!=null&&typeof prevKpis[lbl]==='number')?prevKpis[lbl]:parsed.num;
+  if(from===parsed.num)return;
+  var dur=360,t0=performance.now();
+  (function step(now){
+   var p=Math.min(1,(now-t0)/dur),ease=1-Math.pow(1-p,3);
+   vEl.textContent=fmtKpiVal(parsed,from+(parsed.num-from)*ease);
+   if(p<1)requestAnimationFrame(step);else vEl.textContent=raw;
+  })(t0);
+ });
+ prevKpis=nextKpis;
+ var panel=$('v'+view.charAt(0).toUpperCase()+view.slice(1));
+ if(panel){panel.classList.remove('smooth');void panel.offsetWidth;panel.classList.add('smooth')}
+}
 
 function render(){
+ var esM=esMultiMarca();
+ if(!esM&&view=='mrc'){view='inv';document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.dataset.v==view)})}
+ $('tabMrc').classList.toggle('hide',!esM);
+ if(esM){var fm={};W().forEach(function(w){var f=fabDe(w[2]);if(f)fm[f]=1});$('nMrc').textContent=Object.keys(fm).length}
  $('nMeta').textContent=MA().length;$('nWeb').textContent=W().length;$('nCam').textContent=D.cambios.filter(function(c){return c[2]==marca}).length;
  $('notaWeb').innerHTML='';
- ['res','meta','web','inv','cmp','cam'].forEach(function(v){$('v'+v.charAt(0).toUpperCase()+v.slice(1)).classList.toggle('hide',view!=v)});
- $('bTipo').classList.toggle('hide',view!='meta');$('bEst').classList.toggle('hide',view!='meta');$('bMes').classList.toggle('hide',view!='meta');$('bOrd').classList.toggle('hide',view!='meta');$('bDeal').classList.toggle('hide',view=='res'||view=='inv'||view=='cmp');$('bAno').classList.toggle('hide',view=='meta'||view=='cam');
- ({res:vRes,meta:vMeta,web:vWeb,inv:vInv,cmp:vCmp,cam:vCam})[view]();
+ ['res','meta','web','inv','mrc','cmp','cam'].forEach(function(v){$('v'+v.charAt(0).toUpperCase()+v.slice(1)).classList.toggle('hide',view!=v)});
+ $('bTipo').classList.toggle('hide',view!='meta');$('bEst').classList.toggle('hide',view!='meta');$('bMes').classList.toggle('hide',view!='meta');$('bOrd').classList.toggle('hide',view!='meta');$('bDeal').classList.toggle('hide',view=='res'||view=='inv'||view=='mrc'||view=='cmp');$('bAno').classList.toggle('hide',view=='meta'||view=='cam');$('bFab').classList.toggle('hide',!esM);
+ ({res:vRes,meta:vMeta,web:vWeb,inv:vInv,mrc:vMrc,cmp:vCmp,cam:vCam})[view]();
+ animarSuave();
 }
 
 function renderNotaWeb(usarFiltroDealer){
@@ -272,12 +357,33 @@ function renderNotaWeb(usarFiltroDealer){
 }
 
 /* ---------- Resumen ---------- */
+var PAL=['#2563EB','#059669','#D97706','#7C3AED','#0891B2','#DB2777','#DC2626','#4F46E5'];
+var LTXT=['#1E40AF','#065F46','#92400E','#5B21B6','#155E75','#9D174D','#991B1B','#3730A3'];
 function vRes(){
- var mf=$('fMod').value,yr=$('fAno').value,mods={};W().forEach(function(w){if((!yr||String(w[1])==yr)&&w[2])mods[w[2]]=1});M().forEach(function(a){var b=String(a[3]||'').trim();if(b&&!/^todos|^varios/i.test(b))mods[b]=1});
+ var fab=esMultiMarca()?$('fFab').value:'',mf=$('fMod').value,yr=$('fAno').value,q=$('q').value.toLowerCase(),mods={};
+ var esM=esMultiMarca();$('acCharts').classList.toggle('hide',!esM);var Wf=esM?W().filter(function(w){return(!yr||String(w[1])==yr)&&matchFab(w[2],fab)&&(!mf||w[2]==mf)&&(!q||[w[0],w[1],w[2],w[3]].join(' ').toLowerCase().indexOf(q)>=0)}):[];
+ var dsR=dealersMarca().filter(function(d){return W().some(function(w){return w[0]==d.dealer})});
+ var counts=dsR.map(function(d,idx){
+  var list=Wf.filter(function(w){return w[0]==d.dealer}),pr=list.filter(function(w){return w[4]!=null}),s4=[0,0,0,0];
+  pr.forEach(function(w){var p=w[4];s4[p<25000?0:p<50000?1:p<75000?2:3]++});
+  return {d:d,col:PAL[idx%PAL.length],n:list.length,pr:pr.length,s4:s4};
+ }).sort(function(a,b){return b.n-a.n});
+ var maxN=Math.max(1,counts.length?counts[0].n:1);
+ $('chDealers').innerHTML=counts.map(function(x){
+  return '<div class="bar-row"><div class="bar-lbl'+(x.d.nuestro?' us':'')+'">'+esc(corto(x.d.dealer))+(x.d.nuestro?' ★':'')+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(100*x.n/maxN)+'%;background:'+x.col+'"></div></div><div class="bar-val">'+x.n+'</div></div>';
+ }).join('');
+ var segCols=['#059669','#2563EB','#7C3AED','#D97706'];
+ $('chSegs').innerHTML=counts.map(function(x){
+  var tot=x.pr||1;
+  var parts=x.pr?x.s4.map(function(c,i){var p=Math.round(100*c/tot);return p?'<div class="seg-part" style="width:'+p+'%;background:'+segCols[i]+'">'+(p>=14?p+'%':'')+'</div>':''}).join(''):'<div style="padding:2px 8px;font-size:11px;color:var(--mut)">Sin precios publicados ("Llamar")</div>';
+  return '<div class="seg-row"><div class="bar-lbl'+(x.d.nuestro?' us':'')+'">'+esc(corto(x.d.dealer))+(x.d.nuestro?' ★':'')+'</div><div class="seg-track">'+parts+'</div></div>';
+ }).join('');
+ W().forEach(function(w){if((!yr||String(w[1])==yr)&&w[2]&&matchFab(w[2],fab)&&(!q||w[2].toLowerCase().indexOf(q)>=0))mods[w[2]]=1});
+ M().forEach(function(a){var b=String(a[3]||'').trim();if(b&&!/^todos|^varios/i.test(b)&&matchFab(b,fab)&&(!q||b.toLowerCase().indexOf(q)>=0))mods[b]=1});
  var lista=Object.keys(mods).sort();if(mf)lista=[mf];
  function best(arr,i,low){var l=arr.filter(function(x){return x[i]!=null});l.sort(function(a,b){return low?a[i]-b[i]:b[i]-a[i]});return l[0]}
  var gana=0,pierde=0;
- var rows=lista.map(function(m){
+ var rowsData=lista.map(function(m){
   var A=M().filter(function(a){return estado(a)=='vig'&&String(a[3]||'').trim()==m}),C=A.filter(function(a){return !nuestro(a[2])}),O=A.filter(function(a){return nuestro(a[2])});
   var Wm=W().filter(function(w){return w[2]==m&&(!yr||String(w[1])==yr)}),WC=Wm.filter(function(w){return !nuestro(w[0])}),WO=Wm.filter(function(w){return nuestro(w[0])});
   var bp=best(C,5,1),op=best(O,5,1),ba=best(C,7,1),bb=best(C,8,0),bw=best(WC,4,1),ow=best(WO,4,1);
@@ -285,15 +391,22 @@ function vRes(){
   function c(x,i,fmt,di,ui,yi){if(!x)return '<td class="muted">—</td>';var t='<b>'+fmt(x[i])+'</b>',sub=(yi!=null&&x[yi]?x[yi]+' · ':'')+corto(x[di]);return '<td>'+(x[ui]?'<a class="lnk" target="_blank" rel="noopener" href="'+esc(x[ui])+'" title="Ver en origen">'+t+' ↗</a>':t)+'<span class="u">'+esc(sub)+'</span></td>'}
   var dif=bw&&ow?ow[4]-bw[4]:null;
   var aviso=dif==null?'<span class="muted">—</span>':dif<=0?'<span class="pill down">Somos los más bajos</span>':'<span class="pill '+(dif<=UMBRAL?'mid':'up')+'">+'+money(dif)+' vs. competencia</span>';
-  return '<tr><td><b>'+esc(m)+'</b></td>'+c(bp,5,function(v){return money(v)+'/mes'},2,13)+
+  var prio=(bw&&ow)?0:(bp||ba||bb)?1:(ow?2:3);
+  var html='<tr><td><b>'+esc(m)+'</b></td>'+c(bp,5,function(v){return money(v)+'/mes'},2,13)+
    '<td>'+(op?(op[13]?'<a class="lnk" target="_blank" rel="noopener" href="'+esc(op[13])+'"><b>'+money(op[5])+'/mes ↗</b></a>':'<b>'+money(op[5])+'/mes</b>'):'<span class="muted">—</span>')+'</td>'+c(ba,7,function(v){return v+'%'},2,13)+c(bb,8,money,2,13)+
-   c(bw,4,money,0,8,1)+'<td>'+(ow?(ow[8]?'<a class="lnk" target="_blank" rel="noopener" href="'+esc(ow[8])+'"><b>'+money(ow[4])+' ↗</b></a>':'<b>'+money(ow[4])+'</b>')+(ow[1]?'<span class="u">Año '+esc(ow[1])+'</span>':''):'<span class="muted">—</span>')+'</td><td>'+aviso+'</td></tr>'});
+   c(bw,4,money,0,8,1)+'<td>'+(ow?(ow[8]?'<a class="lnk" target="_blank" rel="noopener" href="'+esc(ow[8])+'"><b>'+money(ow[4])+' ↗</b></a>':'<b>'+money(ow[4])+'</b>')+(ow[1]?'<span class="u">Año '+esc(ow[1])+'</span>':''):'<span class="muted">—</span>')+'</td><td>'+aviso+'</td></tr>';
+  return {m:m,prio:prio,html:html};
+ });
+ if(esM&&!fab&&!mf)rowsData.sort(function(a,b){return a.prio-b.prio||a.m.localeCompare(b.m)});
+ var rh=$('resHint');if(rh)rh.textContent=(esM&&!fab&&!mf)?'Mostrando primero los modelos comparables (20 por página). Selecciona una Marca arriba para ver todos sus modelos.':'Lo mejor que anuncia la competencia en Meta y publica en su website, junto a lo nuestro.';
+ var rows=pagina('res',rowsData).map(function(x){return x.html});
  $('tRes').innerHTML='<tr><th>Modelo</th><th>Pago más bajo<br>competencia (Meta)</th><th>Nuestro pago<br>(Meta)</th><th>APR más bajo</th><th>Bono más alto</th><th>Precio más bajo<br>competencia (web)</th><th>Nuestro precio<br>más bajo (web)</th><th>Precio web</th></tr>'+rows.join('');
- var comp=MA().filter(function(a){return !nuestro(a[2])});
- $('kpis').innerHTML=kp('Anuncios de la competencia',comp.length||'—',comp.length?'activos en Meta':'lectura de Meta aún no activada')+
+ var comp=MA().filter(function(a){return !nuestro(a[2])&&(!fab||matchFab(a[3],fab))&&(!mf||matchMod(a[3],mf))});
+ var cams7=D.cambios.filter(function(c){return c[2]==marca&&(pd(D.hoy)-pd(c[0]))/864e5<=7&&(!fab||String(c[4]).toLowerCase().indexOf(fab.toLowerCase())>=0)&&(!mf||String(c[4]).toLowerCase().indexOf(mf.toLowerCase())>=0)});
+ $('kpis').innerHTML=kp('Anuncios de la competencia',comp.length||'—',comp.length?'activos en Meta':'sin anuncios con estos filtros')+
   kp('Ofertas nuevas (72 h)',comp.filter(function(a){return nuevo(a[10])}).length,'anuncios que empezaron hace poco')+
   kp('Modelos donde somos más baratos',gana,'de '+(gana+pierde)+' con precio publicado por ambos (web)')+
-  kp('Cambios en 7 días',D.cambios.filter(function(c){return c[2]==marca&&(pd(D.hoy)-pd(c[0]))/864e5<=7}).length,'precios, unidades y anuncios');
+  kp('Cambios en 7 días',cams7.length,'precios, unidades y anuncios');
 }
 
 /* ---------- Meta ---------- */
@@ -340,11 +453,12 @@ function vWeb(){
 /* ---------- Inventario ---------- */
 function vInv(){
  renderNotaWeb(false);
- var yr=$('fAno').value,Winv=W().filter(function(w){return !yr||String(w[1])==yr});
+ var yr=$('fAno').value,fab=esMultiMarca()?$('fFab').value:'',mf=$('fMod').value,q=$('q').value.toLowerCase();
+ var Winv=W().filter(function(w){return(!yr||String(w[1])==yr)&&matchFab(w[2],fab)&&(!mf||w[2]==mf)&&(!q||(w[2]+' '+(w[1]||'')+' '+w[3]).toLowerCase().indexOf(q)>=0)});
  var hasW=function(d){return W().some(function(w){return w[0]==d.dealer})};
- var mf=$('fMod').value,q=$('q').value.toLowerCase(),ds=dealersMarca().filter(hasW),dn=ds.map(function(d){return d.dealer});
+ var ds=dealersMarca().filter(hasW),dn=ds.map(function(d){return d.dealer});
  function u(d,m,y,s){return Winv.filter(function(w){return w[0]==d&&w[2]==m&&(y===undefined||(String(w[1]||'')==y&&w[3]==s))}).length}
- var mods={};Winv.forEach(function(w){if(!mf||w[2]==mf)mods[w[2]]=1});mods=Object.keys(mods).sort();
+ var mods={};Winv.forEach(function(w){mods[w[2]]=1});mods=Object.keys(mods).sort();
  var T=dn.map(function(){return 0}),h='<tr><th>Modelo / Año · Sub-modelo</th>'+ds.map(function(d){return '<th class="n">'+esc(corto(d.dealer))+(d.nuestro?'<span class="u">nosotros</span>':/calesa/i.test(d.dealer)?'<span class="u" style="color:#B45309">parcial web</span>':'')+'</th>'}).join('')+'<th class="n">Total</th><th class="n">Nuestra parte</th></tr>';
  var iUs=ds.findIndex(function(d){return d.nuestro}),filas=[];
  function fila(lblHtml,c,cls){var t=c.reduce(function(a,b){return a+b},0),mx=Math.max.apply(0,c),varios=c.filter(function(x){return x}).length>1;
@@ -363,10 +477,47 @@ function vInv(){
   dealersMarca().filter(function(d){return !hasW(d)}).map(function(d){return kp(esc(corto(d.dealer)),'—','no publica inventario en su website')}).join('');
 }
 
+/* ---------- Inventario por Marca (Heatmap) ---------- */
+function vMrc(){
+ renderNotaWeb(false);
+ var yr=$('fAno').value,fab=$('fFab').value,mf=$('fMod').value,q=$('q').value.toLowerCase();
+ var Wm=W().filter(function(w){return(!yr||String(w[1])==yr)&&matchFab(w[2],fab)&&(!mf||w[2]==mf)&&(!q||(w[2]+' '+(w[1]||'')+' '+w[3]).toLowerCase().indexOf(q)>=0)});
+ var hasW=function(d){return W().some(function(w){return w[0]==d.dealer})};
+ var ds=dealersMarca().filter(hasW),dn=ds.map(function(d){return d.dealer}),iUs=ds.findIndex(function(d){return d.nuestro});
+ var porFab={};
+ Wm.forEach(function(w){var f=fabDe(w[2]);if(!f)return;if(!porFab[f])porFab[f]=dn.map(function(){return 0});var i=dn.indexOf(w[0]);if(i>=0)porFab[f][i]++});
+ var fabs=Object.keys(porFab).sort(function(a,b){var ta=porFab[a].reduce(function(x,y){return x+y},0),tb=porFab[b].reduce(function(x,y){return x+y},0);return tb-ta||a.localeCompare(b)});
+ var maxC=1;fabs.forEach(function(f){porFab[f].forEach(function(v){if(v>maxC)maxC=v})});
+ var T=dn.map(function(){return 0});
+ var h='<tr><th>Marca</th>'+ds.map(function(d){return '<th class="n">'+esc(corto(d.dealer))+(d.nuestro?' ★':'')+'</th>'}).join('')+'<th class="n">Total</th><th class="n">Nuestra parte</th></tr>';
+ function hmCell(v,i){
+  if(!v)return '<span class="muted">0</span>';
+  var col=PAL[i%PAL.length],ratio=v/maxC;
+  if(ratio>=0.38)return '<span class="hm-cell" style="background:'+col+';color:#fff">'+v+'</span>';
+  var hexA=('0'+Math.round((0.18+0.24*ratio)*255).toString(16)).slice(-2);
+  return '<span class="hm-cell" style="background:'+col+hexA+';color:'+LTXT[i%LTXT.length]+';border:1.5px solid '+col+'88">'+v+'</span>';
+ }
+ var filas=fabs.map(function(f){
+  var c=porFab[f];c.forEach(function(x,i){T[i]+=x});
+  var tot=c.reduce(function(a,b){return a+b},0),act=c.filter(function(x){return x>0}).length,pct=tot&&iUs>=0?Math.round(100*c[iUs]/tot):0;
+  return '<tr><td><button class="m-lnk" data-fab="'+esc(f)+'">'+esc(f)+'</button> <span class="muted" style="font-size:11px">('+act+' '+(act==1?'dealer':'dealers')+')</span></td>'+
+   c.map(function(v,i){return '<td class="n">'+hmCell(v,i)+'</td>'}).join('')+
+   '<td class="n"><b>'+tot+'</b></td><td class="n"><span class="pill '+(pct>=20?'down':'eq')+'">'+pct+'%</span></td></tr>';
+ });
+ var TT=T.reduce(function(a,b){return a+b},0),totRow='<tr class="mod"><td>Total</td>'+T.map(function(x){return '<td class="n">'+x+'</td>'}).join('')+'<td class="n">'+TT+'</td><td class="n">'+(TT&&iUs>=0?Math.round(100*T[iUs]/TT)+'%':'—')+'</td></tr>';
+ $('tMrc').innerHTML=h+(filas.length?pagina('mrc',filas).join('')+totRow:'<tr><td colspan="'+(ds.length+3)+'" class="empty">No hay marcas con estos filtros.</td></tr>');
+ var conNos=fabs.filter(function(f){return iUs>=0&&porFab[f][iUs]>0}).length;
+ var topF=fabs[0]||'',topN=topF?porFab[topF].reduce(function(a,b){return a+b},0):0;
+ $('kpis').innerHTML=kp('Marcas disponibles',fabs.length,'con unidades en website')+
+  kp('Marcas en Autocentro Mas',conNos,'de '+fabs.length+' marcas totales')+
+  kp('Unidades totales',TT,'nuestras '+(iUs>=0?T[iUs]:0)+' · competencia '+(TT-(iUs>=0?T[iUs]:0)))+
+  kp('Marca con más inventario',topF||'—',topF?topN+' unidades en total':'');
+}
+
 /* ---------- Comparativo ---------- */
 function vCmp(){
  renderNotaWeb(false);
- var yr=$('fAno').value,Wcmp=W().filter(function(w){return !yr||String(w[1])==yr});
+ var yr=$('fAno').value,fab=esMultiMarca()?$('fFab').value:'',Wcmp=W().filter(function(w){return(!yr||String(w[1])==yr)&&matchFab(w[2],fab)});
  var mf=$('fMod').value,q=$('q').value.toLowerCase(),ds=dealersMarca().filter(function(d){return W().some(function(w){return w[0]==d.dealer})}),dn=ds.map(function(d){return d.dealer}),iUs=ds.findIndex(function(d){return d.nuestro});
  var keys={};Wcmp.forEach(function(w){var yk=String(w[1]||'');if((!mf||w[2]==mf)&&(!q||(w[2]+' '+yk+' '+w[3]).toLowerCase().indexOf(q)>=0))keys[w[2]+'|'+(9999-(+yk||0))+'|'+yk+'|'+w[3]]=1});keys=Object.keys(keys).sort();
  var h='<tr><th>Año · Sub-modelo</th>'+ds.map(function(d){return '<th class="n">'+esc(corto(d.dealer))+(d.nuestro?'<span class="u">nosotros</span>':/calesa/i.test(d.dealer)?'<span class="u" style="color:#B45309">parcial web</span>':'')+'</th>'}).join('')+'<th class="n">Dif. vs más barato</th></tr>',last='',nb=0,nc=0;
@@ -396,8 +547,8 @@ function vCmp(){
 
 /* ---------- Cambios ---------- */
 function vCam(){
- var d=$('fDeal').value,m=$('fMod').value,q=$('q').value.toLowerCase();
- var L=D.cambios.filter(function(c){return c[2]==marca&&(!d||c[3]==d)&&(!m||String(c[4]).indexOf(m)>=0)&&(!q||String(c[4]).toLowerCase().indexOf(q)>=0)});
+ var d=$('fDeal').value,fab=esMultiMarca()?$('fFab').value:'',m=$('fMod').value,q=$('q').value.toLowerCase();
+ var L=D.cambios.filter(function(c){return c[2]==marca&&(!d||c[3]==d)&&(!fab||String(c[4]).toLowerCase().indexOf(fab.toLowerCase())>=0)&&(!m||String(c[4]).indexOf(m)>=0)&&(!q||String(c[4]).toLowerCase().indexOf(q)>=0)});
  var ico={'Precio bajó':'<span class="pill down">▼ Precio bajó</span>','Precio subió':'<span class="pill up">▲ Precio subió</span>','Anuncio nuevo':'<span class="tag new">Anuncio nuevo</span>','Anuncio terminó':'<span class="pill eq">Anuncio terminó</span>','Unidad nueva':'<span class="pill eq">+ Unidad nueva</span>','Ya no aparece':'<span class="pill eq">− Ya no aparece</span>'};
  $('kpis').innerHTML=kp('Bajas de precio',L.filter(function(c){return c[1]=='Precio bajó'}).length,'últimos 30 días')+kp('Subidas de precio',L.filter(function(c){return c[1]=='Precio subió'}).length,'últimos 30 días')+kp('Unidades nuevas',L.filter(function(c){return c[1]=='Unidad nueva'}).length,'últimos 30 días')+kp('Ya no aparecen',L.filter(function(c){return c[1]=='Ya no aparece'}).length,'posiblemente vendidas');
  $('tCam').innerHTML=L.length?'<tr><th>Fecha</th><th>Cambio</th><th>Dealer</th><th>Qué</th><th class="n">Antes</th><th class="n">Ahora</th><th class="n">Diferencia</th><th></th></tr>'+pagina('cam',L).map(function(c){var df=c[5]!=null&&c[6]!=null?c[6]-c[5]:null;
@@ -413,11 +564,14 @@ $('csv').onclick=function(){var h,rows;
  var csv='﻿'+[h].concat(rows).map(function(r){return r.map(function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='competencia-'+marca.toLowerCase()+'-'+view+'.csv';document.body.appendChild(a);a.click();a.remove()};
 
-$('views').onclick=function(e){var b=e.target.closest('.view');if(!b)return;document.querySelectorAll('.view').forEach(function(x){x.classList.remove('on')});b.classList.add('on');view=b.dataset.v;PAG={meta:1,web:1,inv:1,cmp:1,cam:1};render()};
-$('marcas').onclick=function(e){var b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');marca=b.dataset.m;PAG={meta:1,web:1,inv:1,cmp:1,cam:1};llenarFiltros();render()};
-function filtrar(){PAG={meta:1,web:1,inv:1,cmp:1,cam:1};render()}
+$('views').onclick=function(e){var b=e.target.closest('.view');if(!b)return;document.querySelectorAll('.view').forEach(function(x){x.classList.remove('on')});b.classList.add('on');view=b.dataset.v;PAG={res:1,meta:1,web:1,inv:1,mrc:1,cmp:1,cam:1};render()};
+$('marcas').onclick=function(e){var b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');marca=b.dataset.m;PAG={res:1,meta:1,web:1,inv:1,mrc:1,cmp:1,cam:1};llenarFiltros();render()};
+function filtrar(){PAG={res:1,meta:1,web:1,inv:1,mrc:1,cmp:1,cam:1};render()}
+$('fFab').onchange=function(){llenarModelos();filtrar()};
 ['fDeal','fMod','fAno','fTipo','fOrd','fEst','fMes'].forEach(function(i){$(i).onchange=filtrar});$('q').oninput=filtrar;
-document.addEventListener('click',function(e){var b=e.target.closest('.pager button');if(!b||b.disabled)return;PAG[b.dataset.v]=+b.dataset.p;render();
- var t={meta:'vMeta',web:'vWeb',inv:'vInv',cmp:'vCmp',cam:'vCam'}[b.dataset.v];$(t).scrollIntoView({behavior:'smooth',block:'start'})});
+document.addEventListener('click',function(e){
+ var ml=e.target.closest('.m-lnk');if(ml){$('fFab').value=ml.dataset.fab||'';llenarModelos();view='inv';document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.dataset.v=='inv')});filtrar();return}
+ var b=e.target.closest('.pager button');if(!b||b.disabled)return;PAG[b.dataset.v]=+b.dataset.p;render();
+ var t={res:'vRes',meta:'vMeta',web:'vWeb',inv:'vInv',mrc:'vMrc',cmp:'vCmp',cam:'vCam'}[b.dataset.v];$(t).scrollIntoView({behavior:'smooth',block:'start'})});
 cargar();
 </script></body></html>
